@@ -297,6 +297,8 @@ keeps only its own run's events. What the trace needs beyond the wire is carried
 - `RTSNodeCreationEvent`'s guardrail flags, provider and model, and the guard events' `railName`,
   are internal properties outside `encodePayload()`.
 
+**A run's parent outside it.** `RTSFlow.run(…, externalParent:)` takes an `RTSExternalParent`: the session, run and node IDs of whatever started the run from outside (another process, device or service with its own trace), plus free-form `details`. `session.started` writes it as the Swift-only `external_parent` object, flat, with the ID keys reserved so a detail can't overwrite them, and only when set, so an ordinary run's event is unchanged. It's for pairing the two traces from the event logs; the flow-graph trace doesn't carry it. The read-only counterpart, for code inside a node to learn its own IDs, is `RTSNodeIdentity.current`.
+
 **So are the node statuses** (#71). `RTSNodeStatusMapper`, one per flow and subscribed in
 `RTSFlow.init`, turns `node.creation` (name, type) and `node.invocation` (parent, `runID`) into
 `.queued`, the executing signal into `.executing`, and `node.destruction` into the finished state.
