@@ -34,6 +34,7 @@ public init(epoch: TimeInterval) {
 ```
 
   Not `public init(epoch: TimeInterval) { self.epoch = epoch }`. This applies only to declarations — inline closures at *call sites* (e.g. `items.map { $0.name }`) may stay on one line.
+- **Code lines stay within 100 characters.** This applies to code (Swift source and tests, including their comments), not to Markdown files such as the README, AGENTS.md or docs, which aren't wrapped to a width. Count characters, not bytes: macOS `awk` counts bytes, so a line with `→` or `…` looks longer than it is.
 - **Parameter lists** (declarations *and* call sites) must not be grouped unevenly across lines (e.g. 2 on one line, then 3 on the next). Pick one of:
   - **All on one line** when the whole declaration/call line fits within **100 characters**.
   - **One parameter per line** when a single line would exceed 100 characters, in Xcode "⌃M" layout: the opening `(` stays on the declaration/call line, each parameter is on its own line, and the closing `)` is on its **own** line (before ` {`, or before the call's trailing `)`). Never place the first parameter on the `(` line, and never leave the closing `)` on the same line as the last parameter.
