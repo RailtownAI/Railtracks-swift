@@ -8,9 +8,14 @@
 import Foundation
 import FoundationModels
 
-/// A tool that works with both the RailtracksSwift pipeline and Apple's on-device LLM.
+/// A tool that works with both the RailtracksSwift pipeline and Apple's on-device LLM, with typed
+/// `@Generable` arguments.
 ///
-/// Conform to this to make a tool available when using `RTSAgent(llmProvider: .appleAI)`.
+/// Optional: a plain `RTSToolNode` already works on the FoundationModels providers (`.appleAI`,
+/// `.privateCloudCompute`, `.foundationModel`), with a schema built from its `parameterSchema`.
+/// Conform to this instead for a richer schema there: `@Guide` can constrain the arguments
+/// (choices, ranges, counts, patterns, optional and nested fields), which FoundationModels enforces
+/// as the model generates them.
 ///
 /// ## Defaults provided by this protocol
 ///
