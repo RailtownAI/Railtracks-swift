@@ -14,11 +14,11 @@ struct AdditionTool: RTSToolNode {
     let toolName = "Addition"
     var inputs: RTSInput = [:]
     let callableRoutine = RTSClosure { inputs in
-        guard case let .number(left) = inputs["a"] else {
-            throw RTSError.missingInput("a")
+        guard case let .number(left) = inputs["first"] else {
+            throw RTSError.missingInput("first")
         }
-        guard case let .number(right) = inputs["b"] else {
-            throw RTSError.missingInput("b")
+        guard case let .number(right) = inputs["second"] else {
+            throw RTSError.missingInput("second")
         }
         let sum = left + right
         Log.debug("🔢+ Addition tool used!!!")
@@ -28,8 +28,8 @@ struct AdditionTool: RTSToolNode {
     var parameterSchema: RTSToolSchema {
         RTSToolSchema(
             parameters: [
-                .init(name: "a", description: "First number to add", type: .number),
-                .init(name: "b", description: "Second number to add", type: .number)
+                .init(name: "first",description: "First number to add", type: .number),
+                .init(name: "second",description: "Second number to add", type: .number)
             ]
         )
     }
@@ -37,8 +37,8 @@ struct AdditionTool: RTSToolNode {
     /// Function `run` here is not needed in Tool execution flow.  The LLM call to tool does not use it.
     /// This function is mainly here if App side code wants to call the tool directly
     /// or for testing to verify correctness of such tool.
-    func run(with a: Double, _ b: Double) async throws -> Double {
-        let output = try await run(with: ["a": RTSValue.number(a), "b": RTSValue.number(b)])
+    func run(with first: Double, _ second: Double) async throws -> Double {
+        let output = try await run(with: ["first": RTSValue.number(first), "second": RTSValue.number(second)])
         guard case .number(let result) = output["result"] else {
             throw RTSError.missingOutput("result")
         }
@@ -51,11 +51,11 @@ struct SubtractionTool: RTSToolNode {
     let toolName = "Subtraction"
     var inputs: RTSInput = [:]
     let callableRoutine = RTSClosure { inputs in
-        guard case let .number(minuend) = inputs["a"] else {
-            throw RTSError.missingInput("a")
+        guard case let .number(minuend) = inputs["first"] else {
+            throw RTSError.missingInput("first")
         }
-        guard case let .number(subtrahend) = inputs["b"] else {
-            throw RTSError.missingInput("b")
+        guard case let .number(subtrahend) = inputs["second"] else {
+            throw RTSError.missingInput("second")
         }
         let result = minuend - subtrahend
         Log.debug("🔢- Subtraction tool used!!!")
@@ -65,8 +65,8 @@ struct SubtractionTool: RTSToolNode {
     var parameterSchema: RTSToolSchema {
         RTSToolSchema(
             parameters: [
-                .init(name: "a", description: "First number as minuend in subtraction", type: .number),
-                .init(name: "b", description: "Second number as subtrahend in subtraction", type: .number)
+                .init(name: "first",description: "First number as minuend in subtraction", type: .number),
+                .init(name: "second",description: "Second number as subtrahend in subtraction", type: .number)
             ]
         )
     }
@@ -74,8 +74,8 @@ struct SubtractionTool: RTSToolNode {
     /// Function `run` here is not needed in Tool execution flow.  The LLM call to tool does not use it.
     /// This function is mainly here if App side code wants to call the tool directly
     /// or for testing to verify correctness of such tool.
-    func run(with a: Double, _ b: Double) async throws -> Double {
-        let output = try await run(with: ["a": RTSValue.number(a), "b": RTSValue.number(b)])
+    func run(with first: Double, _ second: Double) async throws -> Double {
+        let output = try await run(with: ["first": RTSValue.number(first), "second": RTSValue.number(second)])
         guard case .number(let result) = output["result"] else {
             throw RTSError.missingOutput("result")
         }
@@ -88,11 +88,11 @@ struct MultiplicationTool: RTSToolNode {
     let toolName = "Multiplication"
     var inputs: RTSInput = [:]
     let callableRoutine = RTSClosure { inputs in
-        guard case let .number(left) = inputs["a"] else {
-            throw RTSError.missingInput("a")
+        guard case let .number(left) = inputs["first"] else {
+            throw RTSError.missingInput("first")
         }
-        guard case let .number(right) = inputs["b"] else {
-            throw RTSError.missingInput("b")
+        guard case let .number(right) = inputs["second"] else {
+            throw RTSError.missingInput("second")
         }
         let result = left * right
         Log.debug("🔢* Multiplication tool used!!!")
@@ -102,8 +102,8 @@ struct MultiplicationTool: RTSToolNode {
     var parameterSchema: RTSToolSchema {
         RTSToolSchema(
             parameters: [
-                .init(name: "a", description: "First number to multiply", type: .number),
-                .init(name: "b", description: "Second number to multiply", type: .number)
+                .init(name: "first",description: "First number to multiply", type: .number),
+                .init(name: "second",description: "Second number to multiply", type: .number)
             ]
         )
     }
@@ -111,8 +111,8 @@ struct MultiplicationTool: RTSToolNode {
     /// Function `run` here is not needed in Tool execution flow.  The LLM call to tool does not use it.
     /// This function is mainly here if App side code wants to call the tool directly
     /// or for testing to verify correctness of such tool.
-    func run(with a: Double, _ b: Double) async throws -> Double {
-        let output = try await run(with: ["a": RTSValue.number(a), "b": RTSValue.number(b)])
+    func run(with first: Double, _ second: Double) async throws -> Double {
+        let output = try await run(with: ["first": RTSValue.number(first), "second": RTSValue.number(second)])
         guard case .number(let result) = output["result"] else {
             throw RTSError.missingOutput("result")
         }
@@ -125,11 +125,11 @@ struct DivisionTool: RTSToolNode {
     let toolName = "Division"
     var inputs: RTSInput = [:]
     let callableRoutine = RTSClosure { inputs in
-        guard case let .number(left) = inputs["a"] else {
-            throw RTSError.missingInput("a")
+        guard case let .number(left) = inputs["first"] else {
+            throw RTSError.missingInput("first")
         }
-        guard case let .number(right) = inputs["b"] else {
-            throw RTSError.missingInput("b")
+        guard case let .number(right) = inputs["second"] else {
+            throw RTSError.missingInput("second")
         }
         guard right != 0 else {
             return ["result": .number(.nan)]
@@ -142,8 +142,8 @@ struct DivisionTool: RTSToolNode {
     var parameterSchema: RTSToolSchema {
         RTSToolSchema(
             parameters: [
-                .init(name: "a", description: "First number as the dividend in division", type: .number),
-                .init(name: "b", description: "Second number as the divisor in division", type: .number)
+                .init(name: "first",description: "First number as the dividend in division", type: .number),
+                .init(name: "second",description: "Second number as the divisor in division", type: .number)
             ]
         )
     }
@@ -151,8 +151,8 @@ struct DivisionTool: RTSToolNode {
     /// Function `run` here is not needed in Tool execution flow.  The LLM call to tool does not use it.
     /// This function is mainly here if App side code wants to call the tool directly
     /// or for testing to verify correctness of such tool.
-    func run(with a: Double, _ b: Double) async throws -> Double {
-        let output = try await run(with: ["a": RTSValue.number(a), "b": RTSValue.number(b)])
+    func run(with first: Double, _ second: Double) async throws -> Double {
+        let output = try await run(with: ["first": RTSValue.number(first), "second": RTSValue.number(second)])
         guard case .number(let result) = output["result"] else {
             throw RTSError.missingOutput("result")
         }
