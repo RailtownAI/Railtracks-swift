@@ -324,6 +324,62 @@ extension RTSError: CustomStringConvertible {
     }
 }
 
+// MARK: - Localized description
+
+/// The message an app shows or logs through `localizedDescription`. Without it, Foundation's
+/// fallback hides every case behind "The operation couldn't be completed. (… error 10.)".
+///
+/// Separate from `description`, which keeps the reflected form the trace's error strings need.
+extension RTSError: LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .missingInput(let detail, _),
+             .missingOutput(let detail, _),
+             .invalidInvocation(let detail, _),
+             .invalidSchema(let detail, _),
+             .missingAPIKey(let detail, _),
+             .providerUnavailable(let detail, _):
+            // Thrown as sentences ("No API key provided for OpenAI"), so shown as they are.
+            return detail
+        case .encodingFailed(let detail, _):
+            return detail.map { "Encoding failed: \($0)" } ?? "Encoding failed."
+        case .decodingFailed(let detail, _):
+            return detail.map { "Decoding failed: \($0)" } ?? "Decoding failed."
+        case .writeFileFailed(let path, _):
+            return path.map { "Couldn't write the file at \($0)." } ?? "Couldn't write the file."
+        case .guardrailBlocked(let guardrailName, let stage, let reason, _):
+            let stageName = stage == .input ? "input" : "output"
+            return "The \(stageName) guardrail \"\(guardrailName)\" blocked the run: \(reason)"
+        case .runTerminated(let reason, _):
+            return reason.message
+        case .quotaLimitReached(let provider, let resetDate, _):
+            let reset = resetDate.map { " It resets at \($0.ISO8601Format())." } ?? ""
+            return "\(provider)'s usage limit was reached." + reset
+        case .missingEntitlement(let name, _):
+            return "The app lacks the \(name) entitlement."
+        }
+    }
+}
+
+extension RTSRunTerminationReason {
+    /// How the run stopped, as a sentence: ``RTSError/runTerminated(reason:context:)``'s message.
+    var message: String {
+        switch self {
+        case .cancelled:
+            return "The run was cancelled."
+        case .timeout(let seconds):
+            // "30", not "30.0"; the same in every locale, like the rest of the message.
+            let secondsText = seconds.rounded() == seconds ? "\(Int(seconds))" : "\(seconds)"
+            return "The run timed out after \(secondsText) seconds."
+        case .endOnError(let nodeName, let underlying):
+            let underlyingMessage = underlying is LocalizedError
+                ? underlying.localizedDescription
+                : String(describing: underlying)
+            return "The run stopped because \"\(nodeName)\" failed: \(underlyingMessage)"
+        }
+    }
+}
+
 /// The reason as it appears inside ``RTSError``'s description, in the same reflected style:
 /// `cancelled`, `timeout(after: 30.0)`, `endOnError(nodeName: "Search", underlying: …)`.
 extension RTSRunTerminationReason: CustomStringConvertible {
