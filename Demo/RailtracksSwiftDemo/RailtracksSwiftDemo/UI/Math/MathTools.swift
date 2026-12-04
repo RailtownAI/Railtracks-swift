@@ -28,8 +28,8 @@ struct AdditionTool: RTSToolNode {
     var parameterSchema: RTSToolSchema {
         RTSToolSchema(
             parameters: [
-                .init(name: "first",description: "First number to add", type: .number),
-                .init(name: "second",description: "Second number to add", type: .number)
+                .init(name: "first", description: "First number to add", type: .number),
+                .init(name: "second", description: "Second number to add", type: .number)
             ]
         )
     }
@@ -38,7 +38,7 @@ struct AdditionTool: RTSToolNode {
     /// This function is mainly here if App side code wants to call the tool directly
     /// or for testing to verify correctness of such tool.
     func run(with first: Double, _ second: Double) async throws -> Double {
-        let output = try await run(with: ["first": RTSValue.number(first), "second": RTSValue.number(second)])
+        let output = try await run(with: ["first": .number(first), "second": .number(second)])
         guard case .number(let result) = output["result"] else {
             throw RTSError.missingOutput("result")
         }
@@ -65,8 +65,16 @@ struct SubtractionTool: RTSToolNode {
     var parameterSchema: RTSToolSchema {
         RTSToolSchema(
             parameters: [
-                .init(name: "first",description: "First number as minuend in subtraction", type: .number),
-                .init(name: "second",description: "Second number as subtrahend in subtraction", type: .number)
+                .init(
+                    name: "first",
+                    description: "First number as minuend in subtraction",
+                    type: .number
+                ),
+                .init(
+                    name: "second",
+                    description: "Second number as subtrahend in subtraction",
+                    type: .number
+                )
             ]
         )
     }
@@ -75,7 +83,7 @@ struct SubtractionTool: RTSToolNode {
     /// This function is mainly here if App side code wants to call the tool directly
     /// or for testing to verify correctness of such tool.
     func run(with first: Double, _ second: Double) async throws -> Double {
-        let output = try await run(with: ["first": RTSValue.number(first), "second": RTSValue.number(second)])
+        let output = try await run(with: ["first": .number(first), "second": .number(second)])
         guard case .number(let result) = output["result"] else {
             throw RTSError.missingOutput("result")
         }
@@ -102,8 +110,8 @@ struct MultiplicationTool: RTSToolNode {
     var parameterSchema: RTSToolSchema {
         RTSToolSchema(
             parameters: [
-                .init(name: "first",description: "First number to multiply", type: .number),
-                .init(name: "second",description: "Second number to multiply", type: .number)
+                .init(name: "first", description: "First number to multiply", type: .number),
+                .init(name: "second", description: "Second number to multiply", type: .number)
             ]
         )
     }
@@ -112,7 +120,7 @@ struct MultiplicationTool: RTSToolNode {
     /// This function is mainly here if App side code wants to call the tool directly
     /// or for testing to verify correctness of such tool.
     func run(with first: Double, _ second: Double) async throws -> Double {
-        let output = try await run(with: ["first": RTSValue.number(first), "second": RTSValue.number(second)])
+        let output = try await run(with: ["first": .number(first), "second": .number(second)])
         guard case .number(let result) = output["result"] else {
             throw RTSError.missingOutput("result")
         }
@@ -142,8 +150,16 @@ struct DivisionTool: RTSToolNode {
     var parameterSchema: RTSToolSchema {
         RTSToolSchema(
             parameters: [
-                .init(name: "first",description: "First number as the dividend in division", type: .number),
-                .init(name: "second",description: "Second number as the divisor in division", type: .number)
+                .init(
+                    name: "first",
+                    description: "First number as the dividend in division",
+                    type: .number
+                ),
+                .init(
+                    name: "second",
+                    description: "Second number as the divisor in division",
+                    type: .number
+                )
             ]
         )
     }
@@ -152,7 +168,7 @@ struct DivisionTool: RTSToolNode {
     /// This function is mainly here if App side code wants to call the tool directly
     /// or for testing to verify correctness of such tool.
     func run(with first: Double, _ second: Double) async throws -> Double {
-        let output = try await run(with: ["first": RTSValue.number(first), "second": RTSValue.number(second)])
+        let output = try await run(with: ["first": .number(first), "second": .number(second)])
         guard case .number(let result) = output["result"] else {
             throw RTSError.missingOutput("result")
         }

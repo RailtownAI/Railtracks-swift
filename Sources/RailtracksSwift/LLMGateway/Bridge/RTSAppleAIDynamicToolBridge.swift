@@ -14,8 +14,8 @@ import FoundationModels
 ///
 /// Why not `RTSAppleAIToolBridge`: that bridge is generic over the tool's `Arguments` type and
 /// takes its schema from that type, so the schema must be known when the tool is compiled (a
-/// `@Generable` struct). A tool whose parameters are only known at runtime can't express them that way: its
-/// arguments would have to be `GeneratedContent`, which is not `Encodable`, so
+/// `@Generable` struct). A tool whose parameters are only known at runtime can't express them
+/// that way: its arguments would have to be `GeneratedContent`, which is not `Encodable`, so
 /// `RTSAppleAIToolNode`'s default `makeAppleAIBridge` returns `nil` and the tool would reach the
 /// model unbridged, outside the invoker (no trace, events, cancellation or run stops). A tool
 /// defined outside the library can't build an invoker-routed bridge of its own either, since

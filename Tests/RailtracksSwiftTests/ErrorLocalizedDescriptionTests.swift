@@ -76,6 +76,14 @@ import Testing
             == "The run timed out after 2.5 seconds.")
     }
 
+    @Test("A timeout too large to count in whole seconds is written as it is, without crashing")
+    func untimeableTimeout() {
+        #expect(RTSError.runTerminated(reason: .timeout(after: .infinity)).localizedDescription
+            == "The run timed out after inf seconds.")
+        #expect(RTSError.runTerminated(reason: .timeout(after: 1e300)).localizedDescription
+            == "The run timed out after 1e+300 seconds.")
+    }
+
     @Test("A run ended by a failing node gives the node and the node's own message")
     func endOnError() {
         let readable = RTSError.runTerminated(

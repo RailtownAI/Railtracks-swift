@@ -368,8 +368,12 @@ extension RTSRunTerminationReason {
         case .cancelled:
             return "The run was cancelled."
         case .timeout(let seconds):
-            // "30", not "30.0"; the same in every locale, like the rest of the message.
-            let secondsText = seconds.rounded() == seconds ? "\(Int(seconds))" : "\(seconds)"
+            // "30", not "30.0"; the same in every locale, like the rest of the message. Only a
+            // whole number `Int` can hold: `Int(_:)` traps on infinity and on huge values.
+            let isWholeCount = seconds.isFinite
+                && abs(seconds) < 1e15
+                && seconds.rounded() == seconds
+            let secondsText = isWholeCount ? "\(Int(seconds))" : "\(seconds)"
             return "The run timed out after \(secondsText) seconds."
         case .endOnError(let nodeName, let underlying):
             let underlyingMessage = underlying is LocalizedError
