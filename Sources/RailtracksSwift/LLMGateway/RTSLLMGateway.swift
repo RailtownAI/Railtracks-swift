@@ -180,7 +180,12 @@ public struct RTSLLMGateway: Sendable {
             reasoningLevel: reasoningLevel
         )
         if !unsupported.isEmpty {
-            log.warning("⚠️ [\(agentNode.agentName)] \(unsupported.count) tool(s) ignored — conform to RTSAppleAIToolNode to use tools with \(agentNode.llmProvider.providerName) via FoundationModels: [\(unsupported.map(\.toolName))]")
+            log.warning(
+                "⚠️ [\(agentNode.agentName)] \(unsupported.count) tool(s) ignored — their "
+                    + "parameter schema couldn't be converted for "
+                    + "\(agentNode.llmProvider.providerName) via FoundationModels: "
+                    + "[\(unsupported.map(\.toolName))]"
+            )
         }
         return RTSLLMSession.build(appleAI: appleAISession, agentNode: agentNode)
     }

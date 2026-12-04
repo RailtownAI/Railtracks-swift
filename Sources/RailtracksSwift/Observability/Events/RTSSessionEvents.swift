@@ -77,6 +77,9 @@ public struct RTSSessionStartedEvent: RTSObservabilityEvent {
     public let timeout: TimeInterval?
     public let endOnError: Bool
     public let saveState: Bool
+    /// The run's parent outside it, if it was started for one. Swift-only, like
+    /// `node.invocation`'s `run_id`, and written only when set.
+    public let externalParent: RTSExternalParent?
 
     public init(
         sessionID: String,
@@ -87,6 +90,7 @@ public struct RTSSessionStartedEvent: RTSObservabilityEvent {
         timeout: TimeInterval?,
         endOnError: Bool,
         saveState: Bool,
+        externalParent: RTSExternalParent? = nil,
         timestamp: Date = RTSEventTimestamp.now()
     ) {
         self.sessionID = sessionID
@@ -97,6 +101,7 @@ public struct RTSSessionStartedEvent: RTSObservabilityEvent {
         self.timeout = timeout
         self.endOnError = endOnError
         self.saveState = saveState
+        self.externalParent = externalParent
         self.spatialParent = .noParent
         self.timestamp = timestamp
     }
@@ -111,6 +116,10 @@ public struct RTSSessionStartedEvent: RTSObservabilityEvent {
         payload["timeout"] = .nullable(timeout)
         payload["end_on_error"] = .bool(endOnError)
         payload["save_state"] = .bool(saveState)
+        // Only when set, so an ordinary run's event is unchanged (and as Python writes it).
+        if let externalParent {
+            payload["external_parent"] = externalParent.encoded
+        }
         return payload
     }
 }

@@ -32,11 +32,11 @@ struct AdditionToolApple: RTSAppleAIToolNode {
     let toolName = "Addition"
     var inputs: RTSInput = [:]
     let callableRoutine = RTSClosure { inputs in
-        guard case let .number(left) = inputs["a"] else {
-            throw RTSError.missingInput("a")
+        guard case let .number(left) = inputs["first"] else {
+            throw RTSError.missingInput("first")
         }
-        guard case let .number(right) = inputs["b"] else {
-            throw RTSError.missingInput("b")
+        guard case let .number(right) = inputs["second"] else {
+            throw RTSError.missingInput("second")
         }
         Log.debug("🔢+ Addition tool used!!!")
         return ["result": .number(left + right)]
@@ -46,9 +46,9 @@ struct AdditionToolApple: RTSAppleAIToolNode {
     // parameterSchema derived from @Guide descriptions below
     @Generable struct Arguments: Encodable {
         @Guide(description: "First number to add")
-        var a: Double
+        var first: Double
         @Guide(description: "Second number to add")
-        var b: Double
+        var second: Double
     }
 
     // call(arguments:) bridged to callableRoutine automatically
@@ -62,11 +62,11 @@ struct SubtractionToolApple: RTSAppleAIToolNode {
     let toolName = "Subtraction"
     var inputs: RTSInput = [:]
     let callableRoutine = RTSClosure { inputs in
-        guard case let .number(minuend) = inputs["a"] else {
-            throw RTSError.missingInput("a")
+        guard case let .number(minuend) = inputs["first"] else {
+            throw RTSError.missingInput("first")
         }
-        guard case let .number(subtrahend) = inputs["b"] else {
-            throw RTSError.missingInput("b")
+        guard case let .number(subtrahend) = inputs["second"] else {
+            throw RTSError.missingInput("second")
         }
         Log.debug("🔢- Subtraction tool used!!!")
         return ["result": .number(minuend - subtrahend)]
@@ -75,9 +75,9 @@ struct SubtractionToolApple: RTSAppleAIToolNode {
 
     @Generable struct Arguments: Encodable {
         @Guide(description: "First number as minuend in subtraction")
-        var a: Double
+        var first: Double
         @Guide(description: "Second number as subtrahend in subtraction")
-        var b: Double
+        var second: Double
     }
 }
 
@@ -89,11 +89,11 @@ struct MultiplicationToolApple: RTSAppleAIToolNode {
     let toolName = "Multiplication"
     var inputs: RTSInput = [:]
     let callableRoutine = RTSClosure { inputs in
-        guard case let .number(left) = inputs["a"] else {
-            throw RTSError.missingInput("a")
+        guard case let .number(left) = inputs["first"] else {
+            throw RTSError.missingInput("first")
         }
-        guard case let .number(right) = inputs["b"] else {
-            throw RTSError.missingInput("b")
+        guard case let .number(right) = inputs["second"] else {
+            throw RTSError.missingInput("second")
         }
         Log.debug("🔢* Multiplication tool used!!!")
         return ["result": .number(left * right)]
@@ -102,9 +102,9 @@ struct MultiplicationToolApple: RTSAppleAIToolNode {
 
     @Generable struct Arguments: Encodable {
         @Guide(description: "First number to multiply")
-        var a: Double
+        var first: Double
         @Guide(description: "Second number to multiply")
-        var b: Double
+        var second: Double
     }
 }
 
@@ -116,11 +116,11 @@ struct DivisionToolApple: RTSAppleAIToolNode {
     let toolName = "Division"
     var inputs: RTSInput = [:]
     let callableRoutine = RTSClosure { inputs in
-        guard case let .number(left) = inputs["a"] else {
-            throw RTSError.missingInput("a")
+        guard case let .number(left) = inputs["first"] else {
+            throw RTSError.missingInput("first")
         }
-        guard case let .number(right) = inputs["b"] else {
-            throw RTSError.missingInput("b")
+        guard case let .number(right) = inputs["second"] else {
+            throw RTSError.missingInput("second")
         }
         guard right != 0 else { return ["result": .number(.nan)] }
         Log.debug("🔢/ Division tool used!!!")
@@ -130,8 +130,8 @@ struct DivisionToolApple: RTSAppleAIToolNode {
 
     @Generable struct Arguments: Encodable {
         @Guide(description: "First number as the dividend in division")
-        var a: Double
+        var first: Double
         @Guide(description: "Second number as the divisor in division")
-        var b: Double
+        var second: Double
     }
 }
