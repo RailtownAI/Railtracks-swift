@@ -78,7 +78,9 @@ let result = try await flow.run(agent: agent, prompt: "What is 12 + 8?", gateway
 
 ### Apple Intelligence (on-device)
 
-Tools for Apple Intelligence must conform to `RTSAppleAIToolNode`, which bridges to FoundationModels and auto-derives the parameter schema from `@Generable Arguments`. This applies to every provider that runs through FoundationModels — `.appleAI`, `.privateCloudCompute` and `.foundationModel` — so moving an agent from OpenAI, Anthropic or Gemini to one of them needs its tools converted: a plain `RTSToolNode` is dropped there, with only a log warning. (`RTSAgentTool` and `RTSOrchestratorTool` work on both paths.)
+Any `RTSToolNode` works on every provider that runs through FoundationModels (`.appleAI`, `.privateCloudCompute` and `.foundationModel`) as it does on OpenAI, Anthropic or Gemini: the library builds the FoundationModels schema from the tool's `parameterSchema`, so an agent moves between providers with its tools unchanged. (`RTSAgentTool` and `RTSOrchestratorTool` work on both paths too.) A tool whose schema can't be converted is dropped with a log warning, or fails the session when `isRequired`.
+
+For a richer schema on FoundationModels, a tool can conform to `RTSAppleAIToolNode` instead, which derives its parameters from `@Generable Arguments`. `@Guide` can then constrain the model's arguments (choices, ranges, counts, patterns, optional and nested fields), which FoundationModels enforces as it generates them; on the other providers the schema is flattened to `RTSToolSchema`'s parameter types.
 
 ```swift
 import RailtracksSwift
@@ -235,7 +237,7 @@ struct MyTool: RTSToolNode {
 
 ### RTSAppleAIToolNode
 
-Extends `RTSToolNode` with FoundationModels' `Tool` protocol for Apple Intelligence support. Declare `@Generable struct Arguments: Encodable` with `@Guide` descriptions and the library provides `parameterSchema` and `call(arguments:)` automatically. The same `callableRoutine` runs on both the cloud and Apple paths.
+Optional: a plain `RTSToolNode` already works on the FoundationModels providers. `RTSAppleAIToolNode` extends `RTSToolNode` with FoundationModels' `Tool` protocol, for a typed argument struct with a richer schema. Declare `@Generable struct Arguments: Encodable` with `@Guide` descriptions and the library provides `parameterSchema` and `call(arguments:)` automatically. The same `callableRoutine` runs on both the cloud and Apple paths.
 
 ### RTSFoundationLanguageModel
 
@@ -254,7 +256,7 @@ let agent = RTSAgent(
 let gateway = RTSLLMGateway(apiKeys: [:])   // the model carries its own auth
 ```
 
-`kind` says who serves the model, so pricing, traces and rate limiting treat it as that provider; `modelID` is the pricing key. For the two Apple kinds the library reports its own model id (`apple-on-device`, `apple-private-cloud-compute`) and ignores the one passed. Tools follow the `.appleAI` rules: conform to `RTSAppleAIToolNode`.
+`kind` says who serves the model, so pricing, traces and rate limiting treat it as that provider; `modelID` is the pricing key. For the two Apple kinds the library reports its own model id (`apple-on-device`, `apple-private-cloud-compute`) and ignores the one passed. Tools follow the `.appleAI` rules: any `RTSToolNode` works, and `RTSAppleAIToolNode` is optional, for a richer schema.
 
 Image input works on `.appleAI` and `.foundationModel` from macOS/iOS 27: the images are attached after the prompt's text. A model without the `.vision` capability fails with `RTSError.invalidInvocation` before anything is sent. Below OS 27 the images are dropped with a warning and only the text is sent. There is no resolution setting: each model sizes images itself.
 

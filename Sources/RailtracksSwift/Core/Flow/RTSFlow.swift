@@ -301,19 +301,23 @@ public class RTSFlow: @unchecked Sendable {
     ///   - systemMessage: Optional system message applied to the agent's session before the prompt is sent.
     ///   - images: Optional images attached to the prompt for multimodal (vision) input. Requires a
     ///     vision-capable cloud model; ignored by on-device (AppleAI) agents.
+    ///   - externalParent: The run's parent outside it, when something with a trace of its own
+    ///     started it; recorded on `session.started`. See ``RTSExternalParent``.
     /// - Returns: The agent's text output.
     public func run(
         agent: some RTSAgentNode,
         prompt: String,
         gateway: RTSLLMGateway,
         systemMessage: String? = nil,
-        images: [RTSImage] = []
+        images: [RTSImage] = [],
+        externalParent: RTSExternalParent? = nil
     ) async throws -> String {
         try await run(
             agent: agent,
             prompt: prompt,
             systemMessage: systemMessage,
             images: images,
+            externalParent: externalParent,
             makeSession: RTSFlow.sessionFactory(for: gateway)
         )
     }
@@ -338,10 +342,15 @@ public class RTSFlow: @unchecked Sendable {
         prompt: String,
         systemMessage: String? = nil,
         images: [RTSImage] = [],
+        externalParent: RTSExternalParent? = nil,
         makeSession: SessionFactory
     ) async throws -> String {
         let settings = currentRunSettings()
-        let startedAt = emitSessionStarted(entryPointName: agent.agentName, settings: settings)
+        let startedAt = emitSessionStarted(
+            entryPointName: agent.agentName,
+            settings: settings,
+            externalParent: externalParent
+        )
         let runScope = UUID()
         let (nodeInvoker, collector) = await startCollecting(
             settings: settings,
@@ -417,13 +426,21 @@ public class RTSFlow: @unchecked Sendable {
     /// may invoke agents and other orchestrators through the provided `RTSRunContext`,
     /// all of which are traced as its children.
     ///
+    /// - Parameter externalParent: The run's parent outside it, when something with a trace of its
+    ///   own started it; recorded on `session.started`. See ``RTSExternalParent``.
     /// - Returns: the function node's raw output.
     public func run(
         _ node: some RTSOrchestratorNode,
         input: RTSInput,
-        gateway: RTSLLMGateway
+        gateway: RTSLLMGateway,
+        externalParent: RTSExternalParent? = nil
     ) async throws -> RTSOutput {
-        try await run(node, input: input, makeSession: RTSFlow.sessionFactory(for: gateway))
+        try await run(
+            node,
+            input: input,
+            externalParent: externalParent,
+            makeSession: RTSFlow.sessionFactory(for: gateway)
+        )
     }
 
     /// ``run(_:input:gateway:)`` with the sessions built by `makeSession`, so a test can run agents
@@ -431,10 +448,15 @@ public class RTSFlow: @unchecked Sendable {
     func run(
         _ node: some RTSOrchestratorNode,
         input: RTSInput,
+        externalParent: RTSExternalParent? = nil,
         makeSession: @escaping SessionFactory
     ) async throws -> RTSOutput {
         let settings = currentRunSettings()
-        let startedAt = emitSessionStarted(entryPointName: node.name(), settings: settings)
+        let startedAt = emitSessionStarted(
+            entryPointName: node.name(),
+            settings: settings,
+            externalParent: externalParent
+        )
         let runScope = UUID()
         let (nodeInvoker, collector) = await startCollecting(
             settings: settings,
@@ -611,7 +633,8 @@ public class RTSFlow: @unchecked Sendable {
     /// and their timestamps.
     private func emitSessionStarted(
         entryPointName: String,
-        settings: RunSettings
+        settings: RunSettings,
+        externalParent: RTSExternalParent?
     ) -> Date {
         let startedAt = RTSEventTimestamp.now()
         eventEmitter.emit(
@@ -624,6 +647,7 @@ public class RTSFlow: @unchecked Sendable {
                 timeout: settings.timeout,
                 endOnError: settings.endOnError,
                 saveState: savesTrace,
+                externalParent: externalParent,
                 timestamp: startedAt
             )
         )
@@ -635,7 +659,8 @@ public class RTSFlow: @unchecked Sendable {
     /// Python's rule (``isFatal(_:endOnError:)``).
     ///
     /// One instant serves as both the event's `timestamp` and the end of the measured
-    /// window, for the same reason ``emitSessionStarted(entryPointName:settings:)`` returns its own.
+    /// window, for the same reason
+    /// ``emitSessionStarted(entryPointName:settings:externalParent:)`` returns its own.
     private func emitSessionCompleted(
         startedAt: Date,
         error: Error?,
@@ -675,7 +700,8 @@ public class RTSFlow: @unchecked Sendable {
         let nodeInvoker = RTSNodeInvoker(
             eventEmitter: eventEmitter,
             runStop: RTSRunStop(endsOnError: settings.endOnError),
-            runScope: runScope
+            runScope: runScope,
+            sessionID: id
         )
 
         guard savesTrace, eventEmitter.isEnabled else {

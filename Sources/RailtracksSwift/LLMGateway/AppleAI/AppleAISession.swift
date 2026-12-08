@@ -541,8 +541,10 @@ final class AppleAISession: Sendable {
 
     /// Builds an `AppleAISession` from `agentNode.tools`, wrapping each tool in its
     /// appropriate bridge. `RTSAgentTool` becomes `RTSAppleAIAgentToolBridge`;
-    /// `RTSAppleAIToolNode` becomes `RTSAppleAIToolBridge`. Other tools are unsupported.
-    /// Returns non-conforming tools separately so the caller can warn about them.
+    /// `RTSOrchestratorTool` becomes `RTSAppleAIOrchestratorToolBridge`; `RTSAppleAIToolNode`
+    /// becomes `RTSAppleAIToolBridge`; any other `RTSToolNode` becomes
+    /// `RTSAppleAIDynamicToolBridge`. A tool whose schema can't be converted is returned separately
+    /// so the caller can warn about it (or fails the build when `isRequired`).
     ///
     /// `sessionFactory` is `nil` for the on-device system model; `.foundationModel` passes one
     /// built from its `LanguageModel`, and `.privateCloudCompute` one built on Apple's server
@@ -601,10 +603,26 @@ final class AppleAISession: Sendable {
                           ?? (appleTool as any Tool)
                 appleTools.append(bridge)
             } else {
-                if tool.isRequired {
-                    throw RTSError.invalidSchema("Required tool '\(tool.toolName)' is not supported by AppleAI")
+                // Any other tool: bridged with a schema built from its `parameterSchema`.
+                do {
+                    let bridge = try RTSAppleAIDynamicToolBridge(
+                        node: tool,
+                        nodeInvoker: invoker,
+                        createdBy: createdBy
+                    )
+                    appleTools.append(bridge)
+                } catch {
+                    if tool.isRequired {
+                        throw RTSError.invalidSchema(
+                            "Required tool '\(tool.toolName)' schema conversion failed: \(error)"
+                        )
+                    }
+                    log.warning(
+                        "⚠️🍎 [\(createdBy.agentName)] tool '\(tool.toolName)' schema conversion "
+                            + "failed, tool dropped: \(error)"
+                    )
+                    unsupportedTools.append(tool)
                 }
-                unsupportedTools.append(tool)
             }
         }
         let schema: GenerationSchema? = try createdBy.outputSchema.map { try $0.toFoundationModelsSchema() }

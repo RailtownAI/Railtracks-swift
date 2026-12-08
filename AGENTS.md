@@ -34,6 +34,7 @@ public init(epoch: TimeInterval) {
 ```
 
   Not `public init(epoch: TimeInterval) { self.epoch = epoch }`. This applies only to declarations — inline closures at *call sites* (e.g. `items.map { $0.name }`) may stay on one line.
+- **Code lines stay within 100 characters.** This applies to code (Swift source and tests, including their comments), not to Markdown files such as the README, AGENTS.md or docs, which aren't wrapped to a width. Count characters, not bytes: macOS `awk` counts bytes, so a line with `→` or `…` looks longer than it is.
 - **Parameter lists** (declarations *and* call sites) must not be grouped unevenly across lines (e.g. 2 on one line, then 3 on the next). Pick one of:
   - **All on one line** when the whole declaration/call line fits within **100 characters**.
   - **One parameter per line** when a single line would exceed 100 characters, in Xcode "⌃M" layout: the opening `(` stays on the declaration/call line, each parameter is on its own line, and the closing `)` is on its **own** line (before ` {`, or before the call's trailing `)`). Never place the first parameter on the `(` line, and never leave the closing `)` on the same line as the last parameter.
@@ -217,7 +218,7 @@ Per-agent input/output guardrails live in `Guardrails/` (abstraction + runner) a
 
 - **`RTSValue`** — JSON-like enum (`null`, `bool`, `number`, `string`, `array`, `object`). `RTSInput` and `RTSOutput` are `[String: RTSValue]`. Has a custom `encode(to:)` that serializes as bare JSON primitives (not Swift's default tagged enum format).
 - **`RTSAgentNode`** — protocol for LLM-backed nodes. Requires `tools`, `llmProvider`, and standard input keys (`prompt`, `systemMessage`). `RTSAgent` is the concrete implementation.
-- **`RTSToolNode`** — protocol for function-backed nodes. Tools are registered on agents and invoked by the LLM via `RTSConduitToolBridge`, which adapts `RTSToolNode` to Conduit's `Tool` protocol. Set `isRequired = true` if schema conversion failure should be fatal rather than silently dropping the tool.
+- **`RTSToolNode`** — protocol for function-backed nodes. Tools are registered on agents and invoked by the LLM via `RTSConduitToolBridge`, which adapts `RTSToolNode` to Conduit's `Tool` protocol, or on the FoundationModels providers via `RTSAppleAIDynamicToolBridge`, which builds FoundationModels' schema from `parameterSchema` at runtime (agent tools, orchestrator tools and `RTSAppleAIToolNode`s keep bridges of their own). Both route the call through `RTSNodeInvoker`. Set `isRequired = true` if schema conversion failure should be fatal rather than silently dropping the tool.
 - **`RTSNodeInvoker`** — all node invocations must go through this. It emits each node's observability events and its executing signal, which the trace and `nodeStatusPublisher` are both built from, and handles id assignment. Each invocation gets a unique `runID` (message-tracing key; the root agent's `runID` doubles as the root edge ID) **and** a unique `invocationID` (the graph node identifier, per-invocation — see "Per-invocation node ids"). The parent's `invocationID` flows to children via the `currentInvocationID` `@TaskLocal` to form edge `source`s.
 - **`RTSStamp`** — combines a step index and a wall-clock timestamp. In the trace, the collector numbers steps as nodes are created and destroyed, in delivery order, from 0 per run; concurrent siblings take whichever order their events arrived in.
 - **`RTSLLMGateway`** — instantiated with a provider+apiKey at the app level. Builds `RTSLLMSession` instances per agent invocation using `agentNode.llmProvider` to select the model.
@@ -295,6 +296,8 @@ keeps only its own run's events. What the trace needs beyond the wire is carried
 - `node.invocation`'s `run_id` is Swift-only and public;
 - `RTSNodeCreationEvent`'s guardrail flags, provider and model, and the guard events' `railName`,
   are internal properties outside `encodePayload()`.
+
+**A run's parent outside it.** `RTSFlow.run(…, externalParent:)` takes an `RTSExternalParent`: the session, run and node IDs of whatever started the run from outside (another process, device or service with its own trace), plus free-form `details`. `session.started` writes it as the Swift-only `external_parent` object, flat, with the ID keys reserved so a detail can't overwrite them, and only when set, so an ordinary run's event is unchanged. It's for pairing the two traces from the event logs; the flow-graph trace doesn't carry it. The read-only counterpart, for code inside a node to learn its own IDs, is `RTSNodeIdentity.current`.
 
 **So are the node statuses** (#71). `RTSNodeStatusMapper`, one per flow and subscribed in
 `RTSFlow.init`, turns `node.creation` (name, type) and `node.invocation` (parent, `runID`) into

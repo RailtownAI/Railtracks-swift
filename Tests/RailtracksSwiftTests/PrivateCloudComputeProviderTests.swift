@@ -57,15 +57,23 @@ struct PrivateCloudComputeProviderTests {
             != RTSLLMEventEmission.modelIdentifier(for: privateCloud))
     }
 
+    // XCODE26-SDK: `PrivateCloudComputeLanguageModel` and `RTSFoundationLanguageModel`'s model
+    // initializer need the OS 27 SDK (Xcode 27, Swift 6.4).
+    #if compiler(>=6.4)
     @Test("Wrapped in .foundationModel, both Apple models report the same strings as their cases")
     func wrappedAppleModelsReportCaseStrings() {
+        // OS26-FLOOR:
         guard #available(macOS 27, iOS 27, *) else {
             return
         }
         // The app's model ids are deliberately different: the library reports its own for the
         // Apple kinds.
         let onDevice = RTSLLMProvider.foundationModel(
-            RTSFoundationLanguageModel(SystemLanguageModel.default, kind: .appleAI, modelID: "on-device")
+            RTSFoundationLanguageModel(
+                SystemLanguageModel.default,
+                kind: .appleAI,
+                modelID: "on-device"
+            )
         )
         let privateCloud = RTSLLMProvider.foundationModel(
             RTSFoundationLanguageModel(
@@ -84,6 +92,7 @@ struct PrivateCloudComputeProviderTests {
         #expect(onDevice.isBilled == false)
         #expect(privateCloud.isBilled == false)
     }
+    #endif
 
     @Test("allCases holds one Private Cloud Compute entry")
     func appearsOnceInAllCases() {
